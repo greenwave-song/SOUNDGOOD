@@ -36,6 +36,13 @@ button{font:10px 'Press Start 2P';color:#06100c;background:var(--mint);border:0;
 textarea{width:100%;min-height:110px;background:#030906;border:2px solid var(--line);padding:10px;color:var(--mint);font:20px 'VT323';outline:none;margin-top:10px}
 details summary{cursor:pointer;color:var(--muted);font-size:20px;margin-top:12px}
 .lyoff{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:20px;color:var(--muted)}.lyoff button{font-size:8px;padding:10px}
+
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--mint);cursor:pointer;height:22px}
+.ctrl{margin-top:14px;border:1px solid var(--line);padding:12px;background:#050907}
+.seekrow{display:flex;align-items:center;gap:12px;font-size:22px;color:var(--muted)}.seekrow input{flex:1}.seekrow span{min-width:48px;text-align:center}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.btns button{flex:1;min-width:58px;padding:14px 8px}.btns #bPlay{flex:2.2;min-width:110px}
+.volrow{display:flex;align-items:center;gap:12px;margin-top:12px}.volrow button{flex:0 0 auto;font-size:12px;padding:10px 12px}.volrow input{flex:1}
+.disc,.bars i{animation-play-state:paused}body.playing .disc,body.playing .bars i{animation-play-state:running}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 </style></head>
 <body><div class="shell">
@@ -45,6 +52,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:20px;margin-top:12px
 <div class="now"><div class="art"><div class="disc"></div></div><div><div class="track" id="trackTitle">INSERT YOUR VIDEO</div><div class="artist" id="trackArtist">Paste a YouTube link to begin</div>
 <div class="bars" aria-label="Arcade audio visualizer"><i style="--h:35%;--d:-.1s"></i><i style="--h:72%;--d:-.4s"></i><i style="--h:48%;--d:-.2s"></i><i style="--h:90%;--d:-.6s"></i><i style="--h:57%;--d:-.3s"></i><i style="--h:78%;--d:-.5s"></i><i style="--h:40%;--d:-.15s"></i><i style="--h:85%;--d:-.7s"></i><i style="--h:52%;--d:-.25s"></i><i style="--h:68%;--d:-.55s"></i><i style="--h:44%;--d:-.35s"></i><i style="--h:95%;--d:-.45s"></i></div></div></div>
 <div class="embed-wrap" id="embedWrap"><div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:22px">AWAITING YOUTUBE SIGNAL...<br><span style="font-size:17px">Your YouTube player will appear here.</span></div></div>
+<div class="ctrl" id="ctrl">
+<div class="seekrow"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición"><span id="tDur">0:00</span></div>
+<div class="btns"><button class="secondary" id="bPrev" title="Anterior / reiniciar">|◀</button><button class="secondary" id="bBack" title="Retroceder 10 s">-10s</button><button id="bPlay">▶ PLAY</button><button class="secondary" id="bFwd" title="Adelantar 10 s">+10s</button><button class="secondary" id="bNext" title="Siguiente">▶|</button><button class="secondary" id="bStop" title="Detener">■</button></div>
+<div class="volrow"><button class="secondary" id="bMute" title="Silenciar">VOL</button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volumen"></div>
+</div>
 <div class="msg" id="message" role="status">READY // waiting for a YouTube link</div>
 <div class="lyrics-panel"><div class="label">LYRICS // SYNC MODE</div>
 <div class="lybox" id="lyBox"><div class="lyempty">Carga un video y busca su letra abajo.<br>Se resaltará sola mientras suena.</div></div>
@@ -112,15 +124,15 @@ function onPlayerError(e){
 
 function createPlayer(p){
  $('embedWrap').innerHTML='<div id="ytPlayer"></div>';
- const vars={rel:0,playsinline:1,modestbranding:1};
+ const vars={rel:0,playsinline:1,modestbranding:1,controls:0};
  if(!isLocalFile)vars.origin=location.origin;
  if(p.list){vars.listType='playlist';vars.list=p.list}
  const cfg={host:'https://www.youtube-nocookie.com',width:'100%',height:'315',playerVars:vars,
   events:{
-   onReady:()=>{$('message').textContent='SIGNAL LOCKED // presiona play en el reproductor'},
+   onReady:()=>{try{player.setVolume(+$('vol').value)}catch(_){}$('message').textContent='SIGNAL LOCKED // presiona PLAY'},
    onStateChange:ev=>{
     if(ev.data===1||ev.data===3){try{const t=player.getVideoData();if(t&&t.title){$('trackTitle').textContent=t.title.toUpperCase().slice(0,60);$('trackArtist').textContent=t.author||'YouTube';prefillQuery(t.title)}}catch(_){}}
-    if(ev.data===1)document.body.classList.add('playing');
+    document.body.classList.toggle('playing',ev.data===1);setPlayLabel(ev.data);
    },
    onError:onPlayerError}};
  if(p.id)cfg.videoId=p.id;
@@ -220,4 +232,26 @@ setInterval(()=>{
  lastIdx=idx;
  if(idx>=0&&kids[idx]){const el=kids[idx];el.classList.add('active');box.scrollTo({top:el.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}
 },150);
+
+/* ===== BOTONES DE REPRODUCCIÓN PROPIOS ===== */
+let seeking=false;
+const P=fn=>{try{return player&&typeof player.getPlayerState==='function'?fn(player):undefined}catch(_){}};
+function fmt(t){t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${sec}`:`${m}:${sec}`}
+function setPlayLabel(st){$('bPlay').textContent=st===1?'❚❚ PAUSE':'▶ PLAY'}
+$('bPlay').onclick=()=>{if(!player){$('message').textContent='LOAD A VIDEO FIRST // pega un enlace y pulsa LOAD';return}P(p=>p.getPlayerState()===1?p.pauseVideo():p.playVideo())};
+$('bStop').onclick=()=>P(p=>{p.pauseVideo();p.seekTo(0,true)});
+$('bBack').onclick=()=>P(p=>p.seekTo(Math.max(0,p.getCurrentTime()-10),true));
+$('bFwd').onclick=()=>P(p=>p.seekTo(p.getCurrentTime()+10,true));
+$('bPrev').onclick=()=>P(p=>{if(current&&current.list&&p.getCurrentTime()<3)p.previousVideo();else p.seekTo(0,true)});
+$('bNext').onclick=()=>{if(current&&current.list)P(p=>p.nextVideo());else $('message').textContent='INFO // no hay siguiente: este enlace es un solo video'};
+$('seek').addEventListener('input',()=>{seeking=true;const d=P(p=>p.getDuration())||0;$('tCur').textContent=fmt($('seek').value/1000*d)});
+$('seek').addEventListener('change',()=>{const d=P(p=>p.getDuration())||0;P(p=>p.seekTo($('seek').value/1000*d,true));seeking=false});
+$('vol').addEventListener('input',()=>P(p=>{const v=+$('vol').value;p.setVolume(v);if(v>0&&p.isMuted())p.unMute();$('bMute').textContent=v===0?'MUTE':'VOL'}));
+$('bMute').onclick=()=>P(p=>{if(p.isMuted()){p.unMute();$('bMute').textContent='VOL'}else{p.mute();$('bMute').textContent='MUTE'}});
+setInterval(()=>{
+ if(seeking)return;
+ const cur=P(p=>p.getCurrentTime()),d=P(p=>p.getDuration());
+ if(cur===undefined||!d)return;
+ $('tCur').textContent=fmt(cur);$('tDur').textContent=fmt(d);$('seek').value=Math.min(1000,cur/d*1000);
+},250);
 </script></body></html>
