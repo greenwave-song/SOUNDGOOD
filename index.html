@@ -49,10 +49,14 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--m
 #shield:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(3,9,6,.5),rgba(3,9,6,.82))}
 #shield span{position:relative;font:12px/2 'Press Start 2P',monospace;color:var(--mint);text-shadow:0 0 12px var(--mint);text-align:center;animation:blink 1.1s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
-body.playing #shield{opacity:0;transition:opacity .6s ease 3s}body.playing #shield span{animation:none}
+body.playing #shield span{animation:none}
 
 :root{--dim:.5}
 #dim{position:absolute;inset:8px;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(80,227,194,.06) 3px 4px),rgba(3,9,6,var(--dim))}
+
+#shield span{padding:0 22px;max-width:100%;overflow-wrap:anywhere;font-size:clamp(11px,2.2vw,17px);line-height:1.9}
+#shield.has span{animation:none}
+#shield em{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:9px 'Press Start 2P',monospace;font-style:normal;color:var(--muted);letter-spacing:1px}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 </style></head>
 <body><div class="shell">
@@ -133,7 +137,7 @@ function onPlayerError(e){
 }
 
 function createPlayer(p){
- $('embedWrap').innerHTML='<div id="ytPlayer"></div><div id="dim"></div><div id="shield"><span>▶ PRESS START</span></div>';
+ $('embedWrap').innerHTML='<div id="ytPlayer"></div><div id="shield"><span id="cvTitle">▶ PRESS START</span><em id="cvState"></em></div>';
  $('shield').onclick=()=>$('bPlay').click();
  if(p.id)setCover(p.id);
  const vars={rel:0,playsinline:1,modestbranding:1,controls:0};
@@ -143,7 +147,7 @@ function createPlayer(p){
   events:{
    onReady:()=>{try{player.setVolume(+$('vol').value)}catch(_){}$('message').textContent='SIGNAL LOCKED // presiona PLAY'},
    onStateChange:ev=>{
-    if(ev.data===1||ev.data===3){try{const t=player.getVideoData();if(t&&t.title){$('trackTitle').textContent=t.title.toUpperCase().slice(0,60);$('trackArtist').textContent=t.author||'YouTube';prefillQuery(t.title);if(t.video_id)setCover(t.video_id)}}catch(_){}}
+    if(ev.data===1||ev.data===3){try{const t=player.getVideoData();if(t&&t.title){$('trackTitle').textContent=t.title.toUpperCase().slice(0,60);$('trackArtist').textContent=t.author||'YouTube';prefillQuery(t.title);if(t.video_id)setCover(t.video_id);setCoverTitle(t.title)}}catch(_){}}
     document.body.classList.toggle('playing',ev.data===1);setPlayLabel(ev.data);
    },
    onError:onPlayerError}};
@@ -249,7 +253,7 @@ setInterval(()=>{
 let seeking=false;
 const P=fn=>{try{return player&&typeof player.getPlayerState==='function'?fn(player):undefined}catch(_){}};
 function fmt(t){t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${sec}`:`${m}:${sec}`}
-function setPlayLabel(st){$('bPlay').textContent=st===1?'❚❚ PAUSE':'▶ PLAY'}
+function setPlayLabel(st){$('bPlay').textContent=st===1?'❚❚ PAUSE':'▶ PLAY';const e=$('cvState');if(e)e.textContent=st===1?'♪ NOW PLAYING':st===2?'❚❚ PAUSED':st===0?'■ ENDED':st===3?'… LOADING':''}
 $('bPlay').onclick=()=>{if(!player){$('message').textContent='LOAD A VIDEO FIRST // pega un enlace y pulsa LOAD';return}P(p=>p.getPlayerState()===1?p.pauseVideo():p.playVideo())};
 $('bStop').onclick=()=>P(p=>{p.pauseVideo();p.seekTo(0,true)});
 $('bBack').onclick=()=>P(p=>p.seekTo(Math.max(0,p.getCurrentTime()-10),true));
@@ -268,4 +272,6 @@ setInterval(()=>{
 },250);
 
 function setCover(id){const sh=$('shield');if(sh&&id)sh.style.backgroundImage='url("https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg")'}
+
+function setCoverTitle(title){const sh=$('shield'),t=$('cvTitle');if(!sh||!t||!title)return;t.textContent=title.toUpperCase().slice(0,80);sh.classList.add('has')}
 </script></body></html>
