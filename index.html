@@ -24,6 +24,18 @@ button{font:10px 'Press Start 2P';color:#06100c;background:var(--mint);border:0;
 .row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}.hint{font-size:19px;color:var(--muted);line-height:1.2;margin:10px 0 0}
 .favs{display:flex;flex-direction:column;gap:8px;max-height:210px;overflow:auto}.fav{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);padding:9px;font-size:20px}.fav button{font-size:8px;padding:9px}
 .footer{border-top:2px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;color:var(--muted);font-size:19px}.msg{min-height:22px;color:#b5ffef;font-size:19px;margin-top:9px}
+
+.lyrics-panel{margin-top:20px;border:1px solid var(--line);padding:14px;background:#050907}
+.lybox{position:relative;height:230px;overflow-y:auto;border:2px solid var(--line);background:#030906;padding:14px 10px;text-align:center;scroll-behavior:smooth}
+.ly{font-size:25px;line-height:1.25;color:#2f7d6c;padding:5px 8px;transition:.25s;cursor:default}
+.ly.seek{cursor:pointer}.ly.seek:hover{color:var(--muted)}
+.ly.active{color:#c1fff0;font-size:30px;text-shadow:0 0 14px var(--mint)}
+.lyempty{color:var(--muted);font-size:21px;padding:60px 10px}
+.lyres{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:150px;overflow:auto}
+.lyres button{font:8px 'Press Start 2P';text-align:left;line-height:1.7;padding:10px;background:#102c23;color:var(--mint);border:1px solid var(--mint2);box-shadow:none}
+textarea{width:100%;min-height:110px;background:#030906;border:2px solid var(--line);padding:10px;color:var(--mint);font:20px 'VT323';outline:none;margin-top:10px}
+details summary{cursor:pointer;color:var(--muted);font-size:20px;margin-top:12px}
+.lyoff{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:20px;color:var(--muted)}.lyoff button{font-size:8px;padding:10px}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 </style></head>
 <body><div class="shell">
@@ -33,7 +45,16 @@ button{font:10px 'Press Start 2P';color:#06100c;background:var(--mint);border:0;
 <div class="now"><div class="art"><div class="disc"></div></div><div><div class="track" id="trackTitle">INSERT YOUR VIDEO</div><div class="artist" id="trackArtist">Paste a YouTube link to begin</div>
 <div class="bars" aria-label="Arcade audio visualizer"><i style="--h:35%;--d:-.1s"></i><i style="--h:72%;--d:-.4s"></i><i style="--h:48%;--d:-.2s"></i><i style="--h:90%;--d:-.6s"></i><i style="--h:57%;--d:-.3s"></i><i style="--h:78%;--d:-.5s"></i><i style="--h:40%;--d:-.15s"></i><i style="--h:85%;--d:-.7s"></i><i style="--h:52%;--d:-.25s"></i><i style="--h:68%;--d:-.55s"></i><i style="--h:44%;--d:-.35s"></i><i style="--h:95%;--d:-.45s"></i></div></div></div>
 <div class="embed-wrap" id="embedWrap"><div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:22px">AWAITING YOUTUBE SIGNAL...<br><span style="font-size:17px">Your YouTube player will appear here.</span></div></div>
-<div class="msg" id="message" role="status">READY // waiting for a YouTube link</div></section>
+<div class="msg" id="message" role="status">READY // waiting for a YouTube link</div>
+<div class="lyrics-panel"><div class="label">LYRICS // SYNC MODE</div>
+<div class="lybox" id="lyBox"><div class="lyempty">Carga un video y busca su letra abajo.<br>Se resaltará sola mientras suena.</div></div>
+<div class="lyoff"><button class="secondary" id="lyBack">◀ RETRASAR LETRA</button><button class="secondary" id="lyFwd">ADELANTAR LETRA ▶</button><span>AJUSTE: <b id="lyOffTxt" style="color:var(--mint)">0.0s</b></span></div>
+<div class="row"><input id="lyQuery" placeholder="Artista y canción (ej: nombre artista canción)"><button id="lySearch" style="flex:0 0 auto">⌕ BUSCAR</button></div>
+<div class="lyres" id="lyResults"></div>
+<details><summary>Pegar letra manualmente (formato LRC con tiempos)</summary>
+<textarea id="lyPaste" placeholder="[00:12.50] Primera línea&#10;[00:16.00] Segunda línea&#10;&#10;(Sin tiempos también funciona, pero no se sincroniza)"></textarea>
+<div class="row"><button id="lyApply">APLICAR LETRA</button><button class="secondary" id="lyClear">BORRAR</button></div></details>
+<p class="hint">Las letras se buscan en LRCLIB (base comunitaria). Haz clic en una línea para saltar a ese momento.</p></div></section>
 <aside class="side">
 <section class="panel"><div class="label">LOAD MUSIC // YOUTUBE URL</div><input id="youtubeUrl" type="url" placeholder="Paste video / playlist link">
 <div class="row"><button id="loadBtn">LOAD ▶</button><button class="secondary" id="saveBtn">★ SAVE</button></div>
@@ -98,7 +119,7 @@ function createPlayer(p){
   events:{
    onReady:()=>{$('message').textContent='SIGNAL LOCKED // presiona play en el reproductor'},
    onStateChange:ev=>{
-    if(ev.data===1||ev.data===3){try{const t=player.getVideoData();if(t&&t.title){$('trackTitle').textContent=t.title.toUpperCase().slice(0,60);$('trackArtist').textContent=t.author||'YouTube'}}catch(_){}}
+    if(ev.data===1||ev.data===3){try{const t=player.getVideoData();if(t&&t.title){$('trackTitle').textContent=t.title.toUpperCase().slice(0,60);$('trackArtist').textContent=t.author||'YouTube';prefillQuery(t.title)}}catch(_){}}
     if(ev.data===1)document.body.classList.add('playing');
    },
    onError:onPlayerError}};
@@ -109,7 +130,7 @@ function createPlayer(p){
 function load(raw){
  const parsed=parseYouTube(raw);
  if(!parsed){$('message').textContent='ERROR // enlace no válido. Usa un link de YouTube o YouTube Music.';return false}
- current=parsed;
+ current=parsed;autoLyrics();
  $('trackTitle').textContent=parsed.list&&!parsed.id?'YOUTUBE PLAYLIST':'YOUTUBE VIDEO';
  $('trackArtist').textContent='Cargando…';
  $('youtubeUrl').value=raw;
@@ -127,4 +148,76 @@ $('saveBtn').onclick=()=>{const url=$('youtubeUrl').value.trim();if(!parseYouTub
 $('searchBtn').onclick=()=>{const q=prompt('¿Qué canción o artista quieres buscar en YouTube?');if(q&&q.trim())window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q.trim()),'_blank','noopener')};
 if(isLocalFile)$('message').textContent='AVISO // abierto como archivo local: YouTube puede dar error 153. Usa un servidor local (ver nota).';
 render();
+
+/* ===== LETRAS SINCRONIZADAS ===== */
+const LYK='greenwave-lyrics-v1';
+let ly=[], lyOffset=0, lastIdx=-1, lyRaw='';
+function vidKey(){return current?(current.id||('pl:'+current.list)):null}
+function lyStore(){try{return JSON.parse(localStorage.getItem(LYK)||'{}')}catch{return {}}}
+function parseLRC(text){
+ const out=[],re=/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g;
+ text.split(/\r?\n/).forEach(line=>{
+  const times=[];let m,last=0;re.lastIndex=0;
+  while((m=re.exec(line))){times.push(parseInt(m[1],10)*60+parseFloat(m[2].replace(':','.')));last=re.lastIndex}
+  if(times.length){const t=line.slice(last).trim()||'♪';times.forEach(x=>out.push({t:x,s:t}))}
+ });
+ out.sort((a,b)=>a.t-b.t);
+ if(out.length)return out;
+ return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(s=>({t:null,s}));
+}
+function renderLyrics(){
+ const box=$('lyBox');box.innerHTML='';lastIdx=-1;
+ if(!ly.length){box.innerHTML='<div class="lyempty">Carga un video y busca su letra abajo.<br>Se resaltará sola mientras suena.</div>';return}
+ ly.forEach(l=>{const d=document.createElement('div');d.className='ly'+(l.t!=null?' seek':'');d.textContent=l.s;
+  if(l.t!=null)d.onclick=()=>{try{player&&player.seekTo&&player.seekTo(Math.max(0,l.t-lyOffset),true)}catch(_){}};
+  box.appendChild(d)});
+}
+function setLyrics(text,save){
+ lyRaw=text||'';ly=lyRaw.trim()?parseLRC(lyRaw):[];renderLyrics();
+ const synced=ly.length&&ly[0].t!=null;
+ $('message').textContent=!ly.length?'LYRICS // sin letra cargada':synced?'LYRICS // letra sincronizada lista':'LYRICS // letra sin tiempos (no se sincroniza)';
+ if(save&&vidKey()){const st=lyStore();if(lyRaw.trim())st[vidKey()]=lyRaw;else delete st[vidKey()];try{localStorage.setItem(LYK,JSON.stringify(st))}catch(_){}}
+}
+function autoLyrics(){
+ lyOffset=0;$('lyOffTxt').textContent='0.0s';$('lyResults').innerHTML='';
+ const saved=lyStore()[vidKey()];setLyrics(saved||'',false);
+ if(!saved){const q=$('lyQuery');q.dataset.touched='';}
+}
+function prefillQuery(title){
+ const q=$('lyQuery');if(q.dataset.touched==='1'||q.value)return;
+ q.value=title.replace(/[\(\[].*?[\)\]]/g,'').replace(/official.*$/i,'').replace(/\s+/g,' ').trim();
+}
+async function searchLyrics(){
+ const q=$('lyQuery').value.trim(),res=$('lyResults');if(!q)return;
+ res.innerHTML='<div class="hint">Buscando…</div>';
+ try{
+  const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q));
+  if(!r.ok)throw new Error(r.status);
+  const data=(await r.json()).filter(x=>x.syncedLyrics||x.plainLyrics).slice(0,6);
+  res.innerHTML='';
+  if(!data.length){res.innerHTML='<div class="hint">Sin resultados. Prueba con otro texto o pega la letra manualmente.</div>';return}
+  data.forEach(x=>{
+   const b=document.createElement('button'),m=Math.floor((x.duration||0)/60),sec=String(Math.round((x.duration||0)%60)).padStart(2,'0');
+   b.textContent=`${x.artistName} — ${x.trackName} (${m}:${sec})${x.syncedLyrics?' ✔ SYNC':' · sin sync'}`;
+   b.onclick=()=>{setLyrics(x.syncedLyrics||x.plainLyrics,true)};res.appendChild(b);
+  });
+ }catch(e){res.innerHTML='<div class="hint">No se pudo buscar (revisa tu internet). Puedes pegar la letra manualmente.</div>'}
+}
+$('lySearch').onclick=searchLyrics;
+$('lyQuery').addEventListener('input',e=>{e.target.dataset.touched='1'});
+$('lyQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchLyrics()});
+$('lyApply').onclick=()=>setLyrics($('lyPaste').value,true);
+$('lyClear').onclick=()=>{$('lyPaste').value='';setLyrics('',true)};
+function bump(d){lyOffset=Math.round((lyOffset+d)*10)/10;$('lyOffTxt').textContent=(lyOffset>0?'+':'')+lyOffset.toFixed(1)+'s'}
+$('lyBack').onclick=()=>bump(-0.5);$('lyFwd').onclick=()=>bump(0.5);
+setInterval(()=>{
+ if(!ly.length||ly[0].t==null||!player||typeof player.getCurrentTime!=='function')return;
+ let t;try{t=player.getCurrentTime()+lyOffset}catch{return}
+ let idx=-1;for(let i=0;i<ly.length;i++){if(ly[i].t<=t)idx=i;else break}
+ if(idx===lastIdx)return;
+ const box=$('lyBox'),kids=box.children;
+ if(lastIdx>=0&&kids[lastIdx])kids[lastIdx].classList.remove('active');
+ lastIdx=idx;
+ if(idx>=0&&kids[idx]){const el=kids[idx];el.classList.add('active');box.scrollTo({top:el.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}
+},150);
 </script></body></html>
