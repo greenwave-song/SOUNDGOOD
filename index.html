@@ -58,23 +58,51 @@ body.playing #shield span{animation:none}
 #shield.has span{animation:none}
 #shield em{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:9px 'Press Start 2P',monospace;font-style:normal;color:var(--muted);letter-spacing:1px}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
+
+@media(max-width:760px){
+ body{display:block;padding:8px}body.loaded{padding-bottom:150px}
+ .shell{clip-path:none}
+ header{padding:12px 14px}.brand{font-size:13px}.brand small{font-size:13px;letter-spacing:2px;margin-top:6px}
+ .status{font-size:15px}.status br,.status span[style]{display:none}
+ main{display:flex;flex-direction:column;gap:12px;padding:10px}
+ .side{display:contents}
+ #pLoad{order:1}#pMain{order:2}#pSaved{order:3}#pInfo{order:4}
+ .panel{padding:12px}
+ #pLoad .hint{display:none}#pLoad input{padding:11px;font-size:20px}#pLoad .row{margin-top:8px}
+ .now{grid-template-columns:60px 1fr;gap:12px}
+ .disc{width:40px;height:40px;border-width:4px}.disc:after{width:10px;height:10px;border-width:3px}
+ .bars{height:30px;margin-top:10px}.track{font-size:10px}.artist{font-size:19px;margin-top:4px}
+ .embed-wrap{margin-top:12px;min-height:0}iframe{height:min(54vw,240px)}
+ .ctrl{display:none}
+ body.loaded .ctrl{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border:0;border-top:2px solid var(--mint2);background:rgba(5,9,7,.97);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 26px rgba(0,0,0,.65)}
+ .volrow{display:none}
+ .seekrow{font-size:19px;gap:8px}.seekrow span{min-width:38px}
+ .btns{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+ .btns button{min-width:0;flex:none;padding:14px 2px;font-size:8px;min-height:46px}.btns #bPlay{min-width:0;font-size:9px}
+ #message{font-size:17px}
+ .lyrics-panel{margin-top:12px;padding:10px}
+ .lybox{height:clamp(260px,46vh,460px);border:0;background:transparent;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+ .ly{font-size:22px}.ly.active{font-size:26px}
+ .lyoff button{flex:1}.lyoff span{flex:0 0 100%;text-align:center}
+ .footer{flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;font-size:15px}.footer span:last-child{display:none}
+}
 </style></head>
 <body><div class="shell">
-<header><div class="brand">▶ GREENWAVE <span style="color:#b5ffef">♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
+<header><div class="brand">▶︎ GREENWAVE <span style="color:#b5ffef">♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
 <main>
-<section class="panel"><div class="label">NOW PLAYING // YOUTUBE INPUT</div>
+<section class="panel" id="pMain"><div class="label">NOW PLAYING // YOUTUBE INPUT</div>
 <div class="now"><div class="art"><div class="disc"></div></div><div><div class="track" id="trackTitle">INSERT YOUR VIDEO</div><div class="artist" id="trackArtist">Paste a YouTube link to begin</div>
 <div class="bars" aria-label="Arcade audio visualizer"><i style="--h:35%;--d:-.1s"></i><i style="--h:72%;--d:-.4s"></i><i style="--h:48%;--d:-.2s"></i><i style="--h:90%;--d:-.6s"></i><i style="--h:57%;--d:-.3s"></i><i style="--h:78%;--d:-.5s"></i><i style="--h:40%;--d:-.15s"></i><i style="--h:85%;--d:-.7s"></i><i style="--h:52%;--d:-.25s"></i><i style="--h:68%;--d:-.55s"></i><i style="--h:44%;--d:-.35s"></i><i style="--h:95%;--d:-.45s"></i></div></div></div>
 <div class="embed-wrap" id="embedWrap"><div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:22px">AWAITING YOUTUBE SIGNAL...<br><span style="font-size:17px">Your YouTube player will appear here.</span></div></div>
 <div class="ctrl" id="ctrl">
 <div class="seekrow"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición"><span id="tDur">0:00</span></div>
-<div class="btns"><button class="secondary" id="bPrev" title="Anterior / reiniciar">|◀</button><button class="secondary" id="bBack" title="Retroceder 10 s">-10s</button><button id="bPlay">▶ PLAY</button><button class="secondary" id="bFwd" title="Adelantar 10 s">+10s</button><button class="secondary" id="bNext" title="Siguiente">▶|</button><button class="secondary" id="bStop" title="Detener">■</button></div>
+<div class="btns"><button class="secondary" id="bPrev" title="Anterior / reiniciar">|◀︎</button><button class="secondary" id="bBack" title="Retroceder 10 s">-10s</button><button id="bPlay">▶︎ PLAY</button><button class="secondary" id="bFwd" title="Adelantar 10 s">+10s</button><button class="secondary" id="bNext" title="Siguiente">▶︎|</button><button class="secondary" id="bStop" title="Detener">■</button></div>
 <div class="volrow"><button class="secondary" id="bMute" title="Silenciar">VOL</button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volumen"></div>
 </div>
 <div class="msg" id="message" role="status">READY // waiting for a YouTube link</div>
 <div class="lyrics-panel"><div class="label">LYRICS // SYNC MODE</div>
 <div class="lybox" id="lyBox"><div class="lyempty">Carga un video y busca su letra abajo.<br>Se resaltará sola mientras suena.</div></div>
-<div class="lyoff"><button class="secondary" id="lyBack">◀ RETRASAR LETRA</button><button class="secondary" id="lyFwd">ADELANTAR LETRA ▶</button><span>AJUSTE: <b id="lyOffTxt" style="color:var(--mint)">0.0s</b></span></div>
+<div class="lyoff"><button class="secondary" id="lyBack">◀︎ RETRASAR LETRA</button><button class="secondary" id="lyFwd">ADELANTAR LETRA ▶︎</button><span>AJUSTE: <b id="lyOffTxt" style="color:var(--mint)">0.0s</b></span></div>
 <div class="row"><input id="lyQuery" placeholder="Artista y canción (ej: nombre artista canción)"><button id="lySearch" style="flex:0 0 auto">⌕ BUSCAR</button></div>
 <div class="lyres" id="lyResults"></div>
 <details><summary>Pegar letra manualmente (formato LRC con tiempos)</summary>
@@ -82,14 +110,14 @@ body.playing #shield span{animation:none}
 <div class="row"><button id="lyApply">APLICAR LETRA</button><button class="secondary" id="lyClear">BORRAR</button></div></details>
 <p class="hint">Las letras se buscan en LRCLIB (base comunitaria). Haz clic en una línea para saltar a ese momento.</p></div></section>
 <aside class="side">
-<section class="panel"><div class="label">LOAD MUSIC // YOUTUBE URL</div><input id="youtubeUrl" type="url" placeholder="Paste video / playlist link">
-<div class="row"><button id="loadBtn">LOAD ▶</button><button class="secondary" id="saveBtn">★ SAVE</button></div>
+<section class="panel" id="pLoad"><div class="label">LOAD MUSIC // YOUTUBE URL</div><input id="youtubeUrl" type="url" placeholder="Paste video / playlist link">
+<div class="row"><button id="loadBtn">LOAD ▶︎</button><button class="secondary" id="saveBtn">★ SAVE</button></div>
 <p class="hint">En YouTube, elige Compartir → Copiar vínculo. Pega aquí el enlace de una canción, video o playlist.</p>
 <div class="row"><button class="secondary" id="searchBtn" style="width:100%">⌕ SEARCH YOUTUBE</button></div>
 <p class="hint">La búsqueda abre YouTube en otra pestaña; copia el enlace del resultado y cárgalo aquí.</p><p class="hint" style="font-size:17px">Nota: abre esta página desde http://localhost (no con doble clic) para evitar el error 153 de YouTube.</p></section>
-<section class="panel"><div class="label">MY SAVED SIGNALS // LOCAL</div><div class="favs" id="favorites"><div class="hint">No saved links yet.</div></div></section>
-<section class="panel"><div class="label">SYSTEM INFO</div><div style="font-size:21px;line-height:1.35;color:var(--muted)">AUDIO SOURCE: <span style="color:var(--mint)">YOUTUBE EMBED</span><br>DISPLAY MODE: ARCADE CRT<br>COLOR PROFILE: MINT / BLACK</div></section>
-</aside></main><div class="footer"><span>▶ AUDIO ENGINE v1.1</span><span>GREENWAVE © 2026</span><span>PRESS START TO PLAY</span></div></div>
+<section class="panel" id="pSaved"><div class="label">MY SAVED SIGNALS // LOCAL</div><div class="favs" id="favorites"><div class="hint">No saved links yet.</div></div></section>
+<section class="panel" id="pInfo"><div class="label">SYSTEM INFO</div><div style="font-size:21px;line-height:1.35;color:var(--muted)">AUDIO SOURCE: <span style="color:var(--mint)">YOUTUBE EMBED</span><br>DISPLAY MODE: ARCADE CRT<br>COLOR PROFILE: MINT / BLACK</div></section>
+</aside></main><div class="footer"><span>▶︎ AUDIO ENGINE v1.1</span><span>GREENWAVE © 2026</span><span>PRESS START TO PLAY</span></div></div>
 <script>
 const $=id=>document.getElementById(id), key='greenwave-youtube-favorites-v1';
 const isLocalFile = location.protocol==='file:';
@@ -120,7 +148,7 @@ function showFallback(reason){
  w.innerHTML='';
  const d=document.createElement('div');d.style.cssText='padding:28px 12px;text-align:center;font-size:22px;color:var(--muted)';
  d.textContent=reason;d.appendChild(document.createElement('br'));d.appendChild(document.createElement('br'));
- const a=document.createElement('a');a.href=watchUrl(current);a.target='_blank';a.rel='noopener';a.textContent='▶ ABRIR EN YOUTUBE';
+ const a=document.createElement('a');a.href=watchUrl(current);a.target='_blank';a.rel='noopener';a.textContent='▶︎ ABRIR EN YOUTUBE';
  a.style.cssText="display:inline-block;font:10px 'Press Start 2P';color:#06100c;background:var(--mint);padding:14px 12px;text-decoration:none;box-shadow:4px 4px 0 #167a67";
  d.appendChild(a);w.appendChild(d);player=null;
 }
@@ -137,7 +165,7 @@ function onPlayerError(e){
 }
 
 function createPlayer(p){
- $('embedWrap').innerHTML='<div id="ytPlayer"></div><div id="shield"><span id="cvTitle">▶ PRESS START</span><em id="cvState"></em></div>';
+ $('embedWrap').innerHTML='<div id="ytPlayer"></div><div id="shield"><span id="cvTitle">▶︎ PRESS START</span><em id="cvState"></em></div>';
  $('shield').onclick=()=>$('bPlay').click();
  if(p.id)setCover(p.id);
  const vars={rel:0,playsinline:1,modestbranding:1,controls:0};
@@ -164,6 +192,8 @@ function load(raw){
  $('youtubeUrl').value=raw;
  if(player&&player.destroy){try{player.destroy()}catch(_){}player=null}
  if(apiReady)createPlayer(parsed);else{pending=parsed;$('message').textContent='CONNECTING // esperando la API de YouTube…'}
+ document.body.classList.add('loaded');
+ if(window.matchMedia('(max-width:760px)').matches)setTimeout(()=>$('pMain').scrollIntoView({behavior:'smooth',block:'start'}),80);
  return true;
 }
 
@@ -253,7 +283,7 @@ setInterval(()=>{
 let seeking=false;
 const P=fn=>{try{return player&&typeof player.getPlayerState==='function'?fn(player):undefined}catch(_){}};
 function fmt(t){t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${sec}`:`${m}:${sec}`}
-function setPlayLabel(st){$('bPlay').textContent=st===1?'❚❚ PAUSE':'▶ PLAY';const e=$('cvState');if(e)e.textContent=st===1?'♪ NOW PLAYING':st===2?'❚❚ PAUSED':st===0?'■ ENDED':st===3?'… LOADING':''}
+function setPlayLabel(st){$('bPlay').textContent=st===1?'❚❚ PAUSE':'▶︎ PLAY';const e=$('cvState');if(e)e.textContent=st===1?'♪ NOW PLAYING':st===2?'❚❚ PAUSED':st===0?'■ ENDED':st===3?'… LOADING':''}
 $('bPlay').onclick=()=>{if(!player){$('message').textContent='LOAD A VIDEO FIRST // pega un enlace y pulsa LOAD';return}P(p=>p.getPlayerState()===1?p.pauseVideo():p.playVideo())};
 $('bStop').onclick=()=>P(p=>{p.pauseVideo();p.seekTo(0,true)});
 $('bBack').onclick=()=>P(p=>p.seekTo(Math.max(0,p.getCurrentTime()-10),true));
