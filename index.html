@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GREENWAVE — YouTube Arcade</title>
+<title>GREENWAVE SONG — YouTube Arcade</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 :root{--mint:#50e3c2;--mint2:#20bfa5;--deep:#123d35;--black:#050907;--line:#1c5d50;--muted:#6aa99b}
@@ -57,6 +57,14 @@ body.playing #shield span{animation:none}
 #shield span{padding:0 22px;max-width:100%;overflow-wrap:anywhere;font-size:clamp(11px,2.2vw,17px);line-height:1.9}
 #shield.has span{animation:none}
 #shield em{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:9px 'Press Start 2P',monospace;font-style:normal;color:var(--muted);letter-spacing:1px}
+
+.yres{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:340px;overflow:auto}
+.yr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:6px;cursor:pointer;background:#030906}
+.yr:hover{border-color:var(--mint)}
+.yr img{width:96px;height:54px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);background:#06100c}
+.yr b{display:block;color:#c1fff0;font-size:19px;line-height:1.1;font-weight:normal}.yr small{color:var(--muted);font-size:17px}
+.ymsg{font-size:19px;color:var(--muted);padding:6px;line-height:1.2}
+.cfgnote{font-size:18px;color:var(--muted);line-height:1.2;margin:8px 0;padding-left:20px}.cfgnote b{color:var(--mint);font-weight:normal;overflow-wrap:anywhere}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 
 @media(max-width:760px){
@@ -88,7 +96,7 @@ body.playing #shield span{animation:none}
 }
 </style></head>
 <body><div class="shell">
-<header><div class="brand">▶︎ GREENWAVE <span style="color:#b5ffef">♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
+<header><div class="brand">▶︎ GREENWAVE <span style="color:#b5ffef">SONG ♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
 <main>
 <section class="panel" id="pMain"><div class="label">NOW PLAYING // YOUTUBE INPUT</div>
 <div class="now"><div class="art"><div class="disc"></div></div><div><div class="track" id="trackTitle">INSERT YOUR VIDEO</div><div class="artist" id="trackArtist">Paste a YouTube link to begin</div>
@@ -110,15 +118,20 @@ body.playing #shield span{animation:none}
 <div class="row"><button id="lyApply">APLICAR LETRA</button><button class="secondary" id="lyClear">BORRAR</button></div></details>
 <p class="hint">Las letras se buscan en LRCLIB (base comunitaria). Haz clic en una línea para saltar a ese momento.</p></div></section>
 <aside class="side">
-<section class="panel" id="pLoad"><div class="label">LOAD MUSIC // YOUTUBE URL</div><input id="youtubeUrl" type="url" placeholder="Paste video / playlist link">
-<div class="row"><button id="loadBtn">LOAD ▶︎</button><button class="secondary" id="saveBtn">★ SAVE</button></div>
-<p class="hint">En YouTube, elige Compartir → Copiar vínculo. Pega aquí el enlace de una canción, video o playlist.</p>
-<div class="row"><button class="secondary" id="searchBtn" style="width:100%">⌕ SEARCH YOUTUBE</button></div>
-<p class="hint">La búsqueda abre YouTube en otra pestaña; copia el enlace del resultado y cárgalo aquí.</p><p class="hint" style="font-size:17px">Nota: abre esta página desde http://localhost (no con doble clic) para evitar el error 153 de YouTube.</p></section>
+<section class="panel" id="pLoad"><div class="label">SEARCH // LOAD MUSIC</div><input id="youtubeUrl" type="text" autocomplete="off" placeholder="Busca una canción o pega un enlace">
+<div class="row"><button id="loadBtn">GO ▶︎</button><button class="secondary" id="saveBtn">★ SAVE</button></div>
+<div class="yres" id="ytResults"></div>
+<p class="hint">Escribe el nombre de una canción para buscarla en YouTube, o pega un enlace (Compartir → Copiar vínculo).</p>
+<details id="cfg"><summary>⚙ Configurar buscador (API key de YouTube)</summary>
+<ol class="cfgnote"><li>Entra a console.cloud.google.com y crea un proyecto.</li><li>Activa <b>YouTube Data API v3</b> (APIs y servicios → Biblioteca).</li><li>Crea una <b>clave de API</b> (Credenciales).</li><li>Recomendado: restringe la clave a "Sitios web" y agrega tu página, por ejemplo <b>https://TU-USUARIO.github.io/*</b></li><li>Pégala aquí. Se guarda solo en este navegador.</li></ol>
+<input id="apiKey" type="text" autocomplete="off" placeholder="Pega tu API key aquí">
+<div class="row"><button id="keySave">GUARDAR KEY</button><button class="secondary" id="keyDel">BORRAR</button></div></details></section>
 <section class="panel" id="pSaved"><div class="label">MY SAVED SIGNALS // LOCAL</div><div class="favs" id="favorites"><div class="hint">No saved links yet.</div></div></section>
 <section class="panel" id="pInfo"><div class="label">SYSTEM INFO</div><div style="font-size:21px;line-height:1.35;color:var(--muted)">AUDIO SOURCE: <span style="color:var(--mint)">YOUTUBE EMBED</span><br>DISPLAY MODE: ARCADE CRT<br>COLOR PROFILE: MINT / BLACK</div></section>
-</aside></main><div class="footer"><span>▶︎ AUDIO ENGINE v1.1</span><span>GREENWAVE © 2026</span><span>PRESS START TO PLAY</span></div></div>
+</aside></main><div class="footer"><span>▶︎ AUDIO ENGINE v1.1</span><span>GREENWAVE SONG © 2026</span><span>PRESS START TO PLAY</span></div></div>
 <script>
+/* Opcional: pega aquí tu API key (restringida a tu dominio). Si la dejas vacía, cada persona puede guardar la suya en ⚙. */
+const BUILT_IN_KEY='';
 const $=id=>document.getElementById(id), key='greenwave-youtube-favorites-v1';
 const isLocalFile = location.protocol==='file:';
 let player=null, apiReady=false, pending=null, current=null;
@@ -201,9 +214,8 @@ function favs(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{ret
 function render(){const root=$('favorites'),items=favs();root.innerHTML='';if(!items.length){root.innerHTML='<div class="hint">No saved links yet.</div>';return}
  items.forEach((url,i)=>{const d=document.createElement('div');d.className='fav';const label=document.createElement('span');label.textContent=`SIGNAL ${String(i+1).padStart(2,'0')}`;const a=document.createElement('div');const p=document.createElement('button');p.textContent='LOAD';p.onclick=()=>load(url);const x=document.createElement('button');x.textContent='X';x.className='secondary';x.onclick=()=>{const v=favs();v.splice(i,1);localStorage.setItem(key,JSON.stringify(v));render()};a.append(p,x);d.append(label,a);root.append(d)});
 }
-$('loadBtn').onclick=()=>load($('youtubeUrl').value);$('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')load($('youtubeUrl').value)});
+
 $('saveBtn').onclick=()=>{const url=$('youtubeUrl').value.trim();if(!parseYouTube(url)){$('message').textContent='SAVE FAILED // load a valid YouTube link first';return}const a=favs();if(!a.includes(url)){a.unshift(url);try{localStorage.setItem(key,JSON.stringify(a))}catch(_){}render()}$('message').textContent='SAVED // signal stored in this browser'};
-$('searchBtn').onclick=()=>{const q=prompt('¿Qué canción o artista quieres buscar en YouTube?');if(q&&q.trim())window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q.trim()),'_blank','noopener')};
 if(isLocalFile)$('message').textContent='AVISO // abierto como archivo local: YouTube puede dar error 153. Usa un servidor local (ver nota).';
 render();
 
@@ -304,4 +316,50 @@ setInterval(()=>{
 function setCover(id){const sh=$('shield');if(sh&&id)sh.style.backgroundImage='url("https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg")'}
 
 function setCoverTitle(title){const sh=$('shield'),t=$('cvTitle');if(!sh||!t||!title)return;t.textContent=title.toUpperCase().slice(0,80);sh.classList.add('has')}
+
+/* ===== BUSCADOR DE YOUTUBE ===== */
+const KEYSTORE='greenwave-yt-key';
+function getKey(){if(BUILT_IN_KEY)return BUILT_IN_KEY;try{return localStorage.getItem(KEYSTORE)||''}catch{return ''}}
+const dec=t=>new DOMParser().parseFromString(t||'','text/html').documentElement.textContent;
+function ymsg(txt){const b=$('ytResults');b.innerHTML='';const d=document.createElement('div');d.className='ymsg';d.textContent=txt;b.appendChild(d)}
+function go(){
+ const v=$('youtubeUrl').value.trim();if(!v)return;
+ if(parseYouTube(v)){$('ytResults').innerHTML='';load(v);return}
+ if(/^https?:\/\//i.test(v)){$('message').textContent='ERROR // enlace no válido. Usa un link de YouTube o escribe el nombre de la canción.';return}
+ ytSearch(v);
+}
+async function ytSearch(q){
+ const key=getKey();
+ if(!key){$('cfg').open=true;$('message').textContent='BUSCADOR SIN CONFIGURAR // agrega tu API key en ⚙ o pega un enlace';return}
+ ymsg('Buscando…');
+ try{
+  const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',maxResults:'10',q,key});
+  const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+params);
+  const d=await r.json();
+  if(!r.ok||d.error){const e=d.error&&d.error.errors&&d.error.errors[0];throw new Error((e&&e.reason)||String(r.status))}
+  const box=$('ytResults');box.innerHTML='';
+  if(!d.items||!d.items.length){ymsg('Sin resultados. Prueba con otras palabras.');return}
+  d.items.forEach(it=>{
+   if(!it.id||!it.id.videoId)return;
+   const sn=it.snippet||{},th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default))||{};
+   const row=document.createElement('div');row.className='yr';
+   const img=document.createElement('img');img.alt='';img.loading='lazy';if(/^https:\/\//.test(th.url||''))img.src=th.url;
+   const txt=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+   b.textContent=dec(sn.title);sm.textContent=dec(sn.channelTitle);txt.append(b,sm);row.append(img,txt);
+   row.onclick=()=>load('https://www.youtube.com/watch?v='+encodeURIComponent(it.id.videoId));
+   box.appendChild(row);
+  });
+ }catch(e){
+  const c=e.message;
+  if(/quota|dailyLimit|rateLimit/i.test(c))ymsg('Se agotó la cuota diaria de búsquedas de tu API key. Pega un enlace o prueba mañana.');
+  else if(/keyInvalid|badRequest/i.test(c)){ymsg('API key inválida. Revísala en ⚙.');$('cfg').open=true}
+  else if(/accessNotConfigured|forbidden|ipRefererBlocked/i.test(c)){ymsg('YouTube Data API v3 no está activada en tu proyecto, o la clave está restringida a otro sitio. Revisa ⚙.');$('cfg').open=true}
+  else ymsg('No se pudo buscar ('+c+'). Revisa tu internet o pega un enlace.');
+ }
+}
+$('loadBtn').onclick=go;
+$('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+$('keySave').onclick=()=>{const k=$('apiKey').value.trim();if(!k)return;try{localStorage.setItem(KEYSTORE,k)}catch(_){}$('apiKey').value='';$('apiKey').placeholder='Key guardada ✔ (pega otra para reemplazar)';$('cfg').open=false;$('message').textContent='KEY GUARDADA // ya puedes buscar canciones'};
+$('keyDel').onclick=()=>{try{localStorage.removeItem(KEYSTORE)}catch(_){}$('apiKey').value='';$('apiKey').placeholder='Pega tu API key aquí';$('message').textContent='KEY BORRADA'};
+if(getKey()&&!BUILT_IN_KEY)$('apiKey').placeholder='Key guardada ✔ (pega otra para reemplazar)';
 </script></body></html>
