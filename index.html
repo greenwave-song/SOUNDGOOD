@@ -2,6 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050907">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GREENWAVE SONG">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>GREENWAVE SONG — YouTube Arcade</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
@@ -67,6 +75,9 @@ body.playing #shield span{animation:none}
 .cfgnote{font-size:18px;color:var(--muted);line-height:1.2;margin:8px 0;padding-left:20px}.cfgnote b{color:var(--mint);font-weight:normal;overflow-wrap:anywhere}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 
+@media (display-mode: standalone),(display-mode: fullscreen){.shell{width:100%;min-height:100vh}body{padding:0;align-items:stretch}}
+html:fullscreen .shell{width:100%;min-height:100vh}html:fullscreen body{padding:0;align-items:stretch}
+
 @media(max-width:760px){
  body{display:block;padding:8px}body.loaded{padding-bottom:150px}
  .shell{clip-path:none}
@@ -96,7 +107,7 @@ body.playing #shield span{animation:none}
 }
 </style></head>
 <body><div class="shell">
-<header><div class="brand">▶︎ GREENWAVE <span style="color:#b5ffef">SONG ♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
+<header><div class="brand">▶︎ GREENWAVE <span style="color:#b5ffef">SONG ♪</span><small>ARCADE MUSIC SYSTEM // YOUTUBE EDITION</small></div><button class="secondary" id="fsBtn" style="padding:10px 10px;font-size:8px;flex:0 0 auto">FULLSCREEN</button><div class="status"><span class="dot"></span>SYSTEM ONLINE<br><span style="color:var(--muted);font-size:17px">YOUTUBE LINK READY</span></div></header>
 <main>
 <section class="panel" id="pMain"><div class="label">NOW PLAYING // YOUTUBE INPUT</div>
 <div class="now"><div class="art"><div class="disc"></div></div><div><div class="track" id="trackTitle">INSERT YOUR VIDEO</div><div class="artist" id="trackArtist">Paste a YouTube link to begin</div>
@@ -362,4 +373,13 @@ $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 $('keySave').onclick=()=>{const k=$('apiKey').value.trim();if(!k)return;try{localStorage.setItem(KEYSTORE,k)}catch(_){}$('apiKey').value='';$('apiKey').placeholder='Key guardada ✔ (pega otra para reemplazar)';$('cfg').open=false;$('message').textContent='KEY GUARDADA // ya puedes buscar canciones'};
 $('keyDel').onclick=()=>{try{localStorage.removeItem(KEYSTORE)}catch(_){}$('apiKey').value='';$('apiKey').placeholder='Pega tu API key aquí';$('message').textContent='KEY BORRADA'};
 if(getKey()&&!BUILT_IN_KEY)$('apiKey').placeholder='Key guardada ✔ (pega otra para reemplazar)';
+
+/* ===== PANTALLA COMPLETA ===== */
+(function(){
+ const b=$('fsBtn'),de=document.documentElement;
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ if(!de.requestFullscreen||standalone){b.style.display='none';return}
+ b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else de.requestFullscreen().catch(()=>{})};
+ document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'EXIT FULL':'FULLSCREEN'});
+})();
 </script></body></html>
