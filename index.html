@@ -75,8 +75,8 @@ body.playing #shield span{animation:none}
 .cfgnote{font-size:18px;color:var(--muted);line-height:1.2;margin:8px 0;padding-left:20px}.cfgnote b{color:var(--mint);font-weight:normal;overflow-wrap:anywhere}
 @media(max-width:760px){body{padding:10px}main{grid-template-columns:1fr;padding:14px}.now{grid-template-columns:110px 1fr}.disc{width:75px;height:75px}.track{font-size:12px}header{padding:18px}.status{font-size:18px}.panel{padding:14px}.footer{font-size:16px}iframe{height:230px}}
 
-@media (display-mode: standalone),(display-mode: fullscreen){.shell{width:100%;min-height:100vh}body{padding:0;align-items:stretch}}
-html:fullscreen .shell{width:100%;min-height:100vh}html:fullscreen body{padding:0;align-items:stretch}
+@media (min-width:761px) and (display-mode: standalone),(min-width:761px) and (display-mode: fullscreen){.shell{width:min(1500px,88%);min-height:calc(100vh - 48px)}}
+@media (min-width:761px){html:fullscreen .shell{width:min(1500px,88%);min-height:calc(100vh - 48px)}}
 
 @media(max-width:760px){
  body{display:block;padding:8px}body.loaded{padding-bottom:150px}
